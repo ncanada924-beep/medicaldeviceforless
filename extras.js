@@ -1,5 +1,5 @@
 'use strict';
-/* MedicalDevicesForLess.com - illustrations, countries, contact form (loaded before app.js) */
+/* BuyMedNowPayLater.com - illustrations, countries, contact form (loaded before app.js) */
 const PHONE_TXT = '+49 1521 438 5691';
 const PHONE_TEL = '+4915214385691';
 

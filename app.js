@@ -1,5 +1,5 @@
 'use strict';
-/* MedicalDevicesForLess.com - single page app (Supabase backend) */
+/* BuyMedNowPayLater.com - single page app (Supabase backend) */
 const SB = 'https://ulezqhfgfoageytzpsfb.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVsZXpxaGZnZm9hZ2V5dHpwc2ZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MDI2MjYsImV4cCI6MjExMzE3ODYyNn0.LC6ynuBj9vnsNSmTMTG4OHlyFYuH0nRJcoOBDy2rvAY';
 const HDR = { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' };
@@ -56,7 +56,7 @@ function track(path, label, extra) {
 
 /* ---------- layout ---------- */
 function logoHTML() {
-  return `<a class="brand" href="#/" aria-label="MedicalDevicesForLess home"><span class="logo-tile"><img src="logo.jpg" alt="MedicalDevicesForLess logo"></span><span class="wordmark"><span class="a">Medical</span><span class="b">Devices</span><span class="c">ForLess</span><span class="d">.com</span></span></a>`;
+  return `<a class="brand" href="#/" aria-label="BuyMedNowPayLater home"><span class="logo-tile"><img src="logo.jpg" alt="BuyMedNowPayLater logo"></span><span class="wordmark"><span class="a">Buy</span><span class="b">MedNow</span><span class="c">PayLater</span><span class="d">.com</span></span></a>`;
 }
 function promo(pos) { return `<div class="promo ${pos}"><b>30% OFF</b>for All Devices Guaranteed and Free Delivery</div>`; }
 function shell(inner) {
@@ -74,7 +74,7 @@ function shell(inner) {
 <main><div class="wrap">${inner}</div></main>
 ${promo('bottom')}
 <footer class="site"><div class="wrap fcols">
- <div><h4>MedicalDevicesForLess.com</h4><div>Global marketplace for medical devices, hospital and clinic equipment, from dental to MRI.</div></div>
+ <div><h4>BuyMedNowPayLater.com</h4><div>Global marketplace for medical devices, hospital and clinic equipment, from dental to MRI.</div></div>
  <div><h4>Buyers</h4><a href="#/">Browse devices</a><a href="#/basket">My basket</a><a href="#" data-chat>Ask the AI buying assistant</a></div>
  <div><h4>Sellers</h4><a href="#/sell">Seller portal</a><a href="#/sell">List your devices</a></div>
  <div><h4>Company</h4><a href="#/page/about">About</a><a href="#/page/contact">Contact us</a><a href="tel:${PHONE_TEL}">${PHONE_TXT}</a><a href="#/page/terms">Terms</a><a href="#/page/privacy">Privacy</a></div>
@@ -128,7 +128,7 @@ function registerModal(after) {
  <form id="regf"><div class="field"><label>Email</label><input type="email" name="email" required autocomplete="email" placeholder="you@hospital.com"></div>
  <div class="field" style="margin-top:10px"><label>Phone number</label><input type="tel" name="phone" required autocomplete="tel" placeholder="+49 170 0000000"></div>
  ${countryField('', 10)}
- <label class="chk"><input type="checkbox" name="consent" required><span>I agree that MedicalDevicesForLess.com stores my contact details and the pages I view, and may contact me about my selected devices and offers. <a href="#/page/privacy" target="_blank">Privacy notice</a></span></label>
+ <label class="chk"><input type="checkbox" name="consent" required><span>I agree that BuyMedNowPayLater.com stores my contact details and the pages I view, and may contact me about my selected devices and offers. <a href="#/page/privacy" target="_blank">Privacy notice</a></span></label>
  <div id="regerr"></div><button class="btn red" style="width:100%" id="regbtn">Continue</button></form>`);
   $('#regf').onsubmit = async e => {
     e.preventDefault(); const f = e.target; const b = $('#regbtn'); b.disabled = true; b.textContent = 'Saving...';
@@ -256,9 +256,9 @@ function pageBasket(done) {
 }
 
 const PAGES = {
-  about: ['About MedicalDevicesForLess.com', 'We connect manufacturers, distributors and sellers of medical devices with hospitals, clinics, doctors and buyers worldwide. Browse freely, build a basket and send a purchase request. No online payment is taken on this website.'],
+  about: ['About BuyMedNowPayLater.com', 'We connect manufacturers, distributors and sellers of medical devices with hospitals, clinics, doctors and buyers worldwide. Browse freely, build a basket and send a purchase request. No online payment is taken on this website.'],
   contact: ['Contact', 'For questions about a device or an order, submit a purchase request from your basket and our team will contact you using the email and phone number you provided.'],
-  terms: ['Terms of use', 'Listings are provided by independent sellers. Sellers are not required to provide certifications or regulatory approvals to list a device, and none are verified by MedicalDevicesForLess.com. Buyers must check that a device meets the regulations and clinical requirements of their country before purchase. Payment terms (including paying one year after ordering) are confirmed in your written quote. Prices are listed by sellers; the 30% discount and free delivery are applied by MedicalDevicesForLess.com in the final quote.'],
+  terms: ['Terms of use', 'Listings are provided by independent sellers. Sellers are not required to provide certifications or regulatory approvals to list a device, and none are verified by BuyMedNowPayLater.com. Buyers must check that a device meets the regulations and clinical requirements of their country before purchase. Payment terms (including paying one year after ordering) are confirmed in your written quote. Prices are listed by sellers; the 30% discount and free delivery are applied by BuyMedNowPayLater.com in the final quote.'],
   privacy: ['Privacy notice', 'When you register or send a request we store your email, phone number, name and delivery address, together with the pages and devices you viewed, so that we and the relevant sellers can follow up with offers and quotes. Your request details are also forwarded by email to our team through an email delivery service. Sellers never receive your contact details and buyers never receive the contact details of sellers. We do not take payments online or sell your data. You can ask us to delete your data at any time by contacting us.']
 };
 function pageStatic(k) { if (k === 'contact') { render(`<h1 style="color:var(--blue-d)">Contact us</h1>${contactSection()}`); bindContactForm(); track('/page/contact', 'Contact page'); return; } const p = PAGES[k] || PAGES.about; render(`<div class="panel"><h1 style="margin-top:0;color:var(--blue-d)">${esc(p[0])}</h1><p>${esc(p[1])}</p></div>`); track('/page/' + k, p[0]); }
