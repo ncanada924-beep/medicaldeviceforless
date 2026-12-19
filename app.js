@@ -77,7 +77,7 @@ ${promo('bottom')}
  <div><h4>MedicalDevicesForLess.com</h4><div>Global marketplace for medical devices, hospital and clinic equipment, from dental to MRI.</div></div>
  <div><h4>Buyers</h4><a href="#/">Browse devices</a><a href="#/basket">My basket</a><a href="#" data-chat>Ask the AI buying assistant</a></div>
  <div><h4>Sellers</h4><a href="#/sell">Seller portal</a><a href="#/sell">List your devices</a></div>
- <div><h4>Company</h4><a href="#/page/about">About</a><a href="#/page/contact">Contact</a><a href="#/page/terms">Terms</a><a href="#/page/privacy">Privacy</a></div>
+ <div><h4>Company</h4><a href="#/page/about">About</a><a href="#/page/contact">Contact us</a><a href="tel:${PHONE_TEL}">${PHONE_TXT}</a><a href="#/page/terms">Terms</a><a href="#/page/privacy">Privacy</a></div>
 </div></footer>
 <button class="chat-fab" id="chatfab" aria-label="Open AI buying assistant">AI Buying Assistant</button>
 <div class="chat" id="chat" role="dialog" aria-label="AI buying assistant"></div>`;
@@ -94,7 +94,7 @@ function render(inner) {
 function catIcon(p) { const c = p.categories && CATMAP[p.categories.slug]; return c ? c.icon : '🩺'; }
 function thumb(p) {
   const imgs = (p.product_images || []).slice().sort((a, b) => a.position - b.position);
-  return imgs.length ? `<img loading="lazy" src="${esc(imgs[0].url)}" alt="${esc(p.title)}">` : `<span aria-hidden="true">${catIcon(p)}</span>`;
+  return imgs.length ? `<img loading="lazy" src="${esc(imgs[0].url)}" alt="${esc(p.title)}">` : art(p.categories && p.categories.slug);
 }
 function card(p) {
   return `<div class="card"><span class="ribbon">30% OFF</span>
@@ -105,7 +105,7 @@ function card(p) {
  <div class="price">${money(p.price, p.currency)}</div>
  <div class="foot"><a class="btn ghost sm" href="#/p/${p.id}">Details</a><button class="btn red sm" data-add="${p.id}">Add to basket</button></div></div></div>`;
 }
-const PSEL = 'id,title,brand,model,condition,year,price,currency,country,seller_name,quantity,fda_approved,ce_approved,iso_certified,views,created_at,categories(slug,name),product_images(url,position)';
+const PSEL = 'id,title,brand,model,condition,year,price,currency,country,quantity,views,created_at,categories(slug,name),product_images(url,position)';
 function bindAdd(list) {
   $$('[data-add]').forEach(b => b.onclick = () => { const p = (list || []).find(x => x.id === b.dataset.add); if (p) addToBasket(p); });
 }
@@ -124,16 +124,17 @@ function addToBasket(p) {
 function openModal(html) { const r = $('#modal-root'); r.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal" role="dialog" aria-modal="true"><button class="x" aria-label="Close" id="mclose">&times;</button>${html}</div></div>`; $('#mclose').onclick = closeModal; $('#mbg').onclick = e => { if (e.target.id === 'mbg') closeModal(); }; }
 function closeModal() { $('#modal-root').innerHTML = ''; }
 function registerModal(after) {
-  openModal(`<h3>Quick registration</h3><p class="muted small">Just your email and phone, then keep browsing. No payment needed.</p>
+  openModal(`<h3>Quick registration</h3><p class="muted small">Just your email, phone and country, then keep browsing. No payment needed.</p>
  <form id="regf"><div class="field"><label>Email</label><input type="email" name="email" required autocomplete="email" placeholder="you@hospital.com"></div>
  <div class="field" style="margin-top:10px"><label>Phone number</label><input type="tel" name="phone" required autocomplete="tel" placeholder="+49 170 0000000"></div>
+ ${countryField('', 10)}
  <label class="chk"><input type="checkbox" name="consent" required><span>I agree that MedicalDevicesForLess.com stores my contact details and the pages I view, and may contact me about my selected devices and offers. <a href="#/page/privacy" target="_blank">Privacy notice</a></span></label>
  <div id="regerr"></div><button class="btn red" style="width:100%" id="regbtn">Continue</button></form>`);
   $('#regf').onsubmit = async e => {
     e.preventDefault(); const f = e.target; const b = $('#regbtn'); b.disabled = true; b.textContent = 'Saving...';
     try {
-      const r = await rpc('register_buyer', { p_session: S.session, p_email: f.email.value, p_phone: f.phone.value, p_consent: f.consent.checked });
-      S.buyer = { id: r.buyer_id, email: r.email, phone: f.phone.value.trim() }; store.set('mdl_buyer', S.buyer);
+      const r = await rpc('register_buyer', { p_session: S.session, p_email: f.email.value, p_phone: f.phone.value, p_country: f.country.value, p_consent: f.consent.checked });
+      S.buyer = { id: r.buyer_id, email: r.email, phone: f.phone.value.trim(), country: f.country.value.trim() }; store.set('mdl_buyer', S.buyer);
       closeModal(); after && after();
     } catch (err) { $('#regerr').innerHTML = `<div class="err">${esc(err.message)}</div>`; b.disabled = false; b.textContent = 'Continue'; }
   };
@@ -141,14 +142,17 @@ function registerModal(after) {
 
 /* ---------- pages ---------- */
 async function pageHome() {
-  render(`<section class="hero"><div><span class="off">30% OFF - GUARANTEED</span><h1>Medical devices and hospital equipment for less.</h1>
- <p>From dental chairs to MRI scanners, from surgical scrubs to full hospital fit-outs. Browse freely, add to your basket and get a quote. Free delivery on every device.</p>
- <div class="cta"><button class="btn red" data-chat>Equip my clinic with AI</button><a class="btn ghost" style="background:#fff" href="#/sell">Sell your devices</a></div></div>
+  render(`<section class="hero2"><div><span class="kicker">The global medical equipment marketplace</span>
+ <h1>Buy your medical devices, products and machines <em>now</em> and pay later, only after <em>1 year</em>.</h1>
+ <p class="sub">All together with <b>30% OFF on every product, guaranteed!</b></p>
+ <div class="chips2"><span>Pay after 1 year</span><span>30% OFF guaranteed</span><span>Free delivery</span><span>No payment online</span></div>
+ <div class="cta"><button class="btn red lg" data-chat>Equip my clinic with AI</button><a class="btn ghost lg" href="#/search/">Browse all devices</a><a class="btn ghost lg" href="#/sell">Sell your devices</a></div></div>
  <div class="art"><span class="logo-tile"><img src="logo.jpg" alt=""></span></div></section>
- <div class="trust"><div><b>30% off guaranteed</b>On all devices</div><div><b>Free delivery</b>On every order</div><div><b>No payment online</b>Request quotes, pay later</div><div><b>Sellers worldwide</b>All specialties</div></div>
- <h2 class="sec">Shop by specialty</h2><div class="catgrid">${CATS.map(c => `<a class="catcard" href="#/cat/${esc(c.slug)}"><span class="ic">${esc(c.icon)}</span>${esc(c.name)}</a>`).join('')}</div>
- <h2 class="sec">Newest devices <a href="#/search/">See all</a></h2><div id="feat" class="grid"><div class="spinner">Loading devices...</div></div>`);
-  $$('[data-chat]').forEach(a => a.onclick = openChat);
+ <div class="trust"><div><b>30% off guaranteed</b>On every product</div><div><b>Pay after 1 year</b>Buy now, pay later</div><div><b>Free delivery</b>On every order</div><div><b>Sellers worldwide</b>All specialties</div></div>
+ <h2 class="sec">Shop by specialty</h2><div class="catgrid">${CATS.map(c => `<a class="catcard" href="#/cat/${esc(c.slug)}"><span class="ic">${art(c.slug)}</span>${esc(c.name)}</a>`).join('')}</div>
+ <h2 class="sec">Newest devices <a href="#/search/">See all</a></h2><div id="feat" class="grid"><div class="spinner">Loading devices...</div></div>
+ <h2 class="sec" id="contact">Contact us</h2>${contactSection()}`);
+  $$('[data-chat]').forEach(a => a.onclick = openChat); bindContactForm();
   track('/', 'Home page');
   try {
     const list = await get(`products?select=${PSEL}&status=eq.active&order=created_at.desc&limit=12`);
@@ -195,22 +199,21 @@ async function pageProduct(id) {
   render('<div class="spinner">Loading device...</div>');
   if (!/^[0-9a-f-]{36}$/i.test(id)) { render('<div class="empty">Device not found.</div>'); return; }
   let p;
-  try { const r = await get(`products?id=eq.${id}&select=*,categories(slug,name),product_images(url,position)`); p = r[0]; } catch (e) { render(`<div class="err">${esc(e.message)}</div>`); return; }
+  try { const r = await get(`products?id=eq.${id}&select=id,title,brand,model,condition,year,price,currency,description,quantity,country,video_url,views,created_at,categories(slug,name),product_images(url,position)`); p = r[0]; } catch (e) { render(`<div class="err">${esc(e.message)}</div>`); return; }
   if (!p) { render('<div class="empty">This device is no longer available. <a href="#/">Back to home</a></div>'); return; }
   track('/p/' + id, 'Device: ' + p.title, { product: id, category: p.categories && p.categories.slug });
   const imgs = (p.product_images || []).slice().sort((a, b) => a.position - b.position).map(i => ({ t: 'i', u: i.url }));
   if (p.video_url) imgs.push({ t: 'v', u: p.video_url });
-  const certs = [p.ce_approved && 'CE', p.fda_approved && 'FDA', p.iso_certified && 'ISO'].filter(Boolean);
   const show = i => {
-    const m = imgs[i]; if (!m) return `<span>${catIcon(p)}</span>`;
+    const m = imgs[i]; if (!m) return art(p.categories && p.categories.slug);
     return m.t === 'v' ? `<video src="${esc(m.u)}" controls playsinline preload="metadata"></video>` : `<img src="${esc(m.u)}" alt="${esc(p.title)}">`;
   };
   render(`<div class="crumbs"><a href="#/">Home</a> / ${p.categories ? `<a href="#/cat/${esc(p.categories.slug)}">${esc(p.categories.name)}</a> / ` : ''}${esc(p.title)}</div>
  <div class="panel pdetail"><div class="gallery"><div class="main" id="gmain">${show(0)}</div>
  <div class="thumbs">${imgs.map((m, i) => `<button data-i="${i}" class="${i === 0 ? 'on' : ''}" aria-label="Media ${i + 1}">${m.t === 'v' ? '<div class="vid">▶</div>' : `<img src="${esc(m.u)}" alt="">`}</button>`).join('')}</div></div>
- <div><h1>${esc(p.title)}</h1><div class="flex"><span class="pill ${esc(p.condition)}">${esc(p.condition)}</span>${certs.map(c => `<span class="pill opt">${c}</span>`).join('')}</div>
+ <div><h1>${esc(p.title)}</h1><div class="flex"><span class="pill ${esc(p.condition)}">${esc(p.condition)}</span></div>
  <div class="bigprice">${money(p.price, p.currency)}</div><div class="offnote">30% OFF guaranteed + Free Delivery</div>
- <table class="specs">${[['Brand', p.brand], ['Model', p.model], ['Year', p.year], ['Location', p.country], ['Available', p.quantity], ['Seller', p.seller_name]].filter(r => r[1] !== null && r[1] !== '' && r[1] !== undefined).map(r => `<tr><td>${r[0]}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>
+ <table class="specs">${[['Brand', p.brand], ['Model', p.model], ['Year', p.year], ['Location', p.country], ['Available', p.quantity]].filter(r => r[1] !== null && r[1] !== '' && r[1] !== undefined).map(r => `<tr><td>${r[0]}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>
  <div class="flex"><button class="btn red" id="addb">Add to basket</button><button class="btn ghost" data-chat>Ask AI about this device</button></div>
  <p class="small muted">No online payment. Add devices to your basket and submit a purchase request; we will contact you with your final quote.</p></div></div>
  <div class="panel" style="margin-top:14px"><h2 style="margin-top:0">Description</h2><div class="desc">${esc(p.description || 'No description provided.')}</div></div>`);
@@ -235,6 +238,7 @@ function pageBasket(done) {
  <div class="offnote">30% OFF + free delivery applied in your final quote</div>
  <form id="cf"><div class="field"><label>Email</label><input type="email" name="email" required value="${esc(S.buyer ? S.buyer.email : '')}"></div>
  <div class="field" style="margin-top:8px"><label>Phone</label><input type="tel" name="phone" required value="${esc(S.buyer ? S.buyer.phone || '' : '')}"></div>
+ ${countryField(S.buyer ? S.buyer.country : '', 8)}
  <div class="field" style="margin-top:8px"><label>Full name</label><input name="name" required></div>
  <div class="field" style="margin-top:8px"><label>Delivery address</label><textarea name="address" required style="min-height:80px"></textarea></div>
  <label class="chk"><input type="checkbox" name="consent" required><span>I agree to the <a href="#/page/privacy" target="_blank">privacy notice</a> and to be contacted about this request.</span></label>
@@ -244,8 +248,8 @@ function pageBasket(done) {
   $('#cf').onsubmit = async e => {
     e.preventDefault(); const f = e.target, b = $('#cbtn'); b.disabled = true; b.textContent = 'Sending...';
     try {
-      const r = await rpc('submit_enquiry', { p_session: S.session, p_email: f.email.value, p_phone: f.phone.value, p_name: f.name.value, p_address: f.address.value, p_items: S.basket.map(i => ({ id: i.id, qty: i.qty })), p_consent: f.consent.checked });
-      S.buyer = Object.assign(S.buyer || {}, { email: f.email.value.trim().toLowerCase(), phone: f.phone.value.trim() }); store.set('mdl_buyer', S.buyer);
+      const r = await rpc('submit_enquiry', { p_session: S.session, p_email: f.email.value, p_phone: f.phone.value, p_name: f.name.value, p_address: f.address.value, p_country: f.country.value, p_items: S.basket.map(i => ({ id: i.id, qty: i.qty })), p_consent: f.consent.checked });
+      S.buyer = Object.assign(S.buyer || {}, { email: f.email.value.trim().toLowerCase(), phone: f.phone.value.trim(), country: f.country.value.trim() }); store.set('mdl_buyer', S.buyer);
       S.basket = []; store.set('mdl_basket', []); updateBadge(); pageBasket(r);
     } catch (err) { $('#cerr').innerHTML = `<div class="err">${esc(err.message)}</div>`; b.disabled = false; b.textContent = 'Send request (no payment)'; }
   };
@@ -254,10 +258,10 @@ function pageBasket(done) {
 const PAGES = {
   about: ['About MedicalDevicesForLess.com', 'We connect manufacturers, distributors and sellers of medical devices with hospitals, clinics, doctors and buyers worldwide. Browse freely, build a basket and send a purchase request. No online payment is taken on this website.'],
   contact: ['Contact', 'For questions about a device or an order, submit a purchase request from your basket and our team will contact you using the email and phone number you provided.'],
-  terms: ['Terms of use', 'Listings are provided by independent sellers. Certifications such as CE, FDA or ISO are optional, seller-declared information and are not verified unless marked verified. Buyers must check that a device meets the regulations and clinical requirements of their country before purchase. Prices are listed by sellers; the 30% discount and free delivery are applied by MedicalDevicesForLess.com in the final quote.'],
-  privacy: ['Privacy notice', 'When you register or send a request we store your email, phone number, name and delivery address, together with the pages and devices you viewed, so that we and the relevant sellers can follow up with offers and quotes. We do not take payments or sell your data. You can ask us to delete your data at any time by contacting us.']
+  terms: ['Terms of use', 'Listings are provided by independent sellers. Sellers are not required to provide certifications or regulatory approvals to list a device, and none are verified by MedicalDevicesForLess.com. Buyers must check that a device meets the regulations and clinical requirements of their country before purchase. Payment terms (including paying one year after ordering) are confirmed in your written quote. Prices are listed by sellers; the 30% discount and free delivery are applied by MedicalDevicesForLess.com in the final quote.'],
+  privacy: ['Privacy notice', 'When you register or send a request we store your email, phone number, name and delivery address, together with the pages and devices you viewed, so that we and the relevant sellers can follow up with offers and quotes. Your request details are also forwarded by email to our team through an email delivery service. Sellers never receive your contact details and buyers never receive the contact details of sellers. We do not take payments online or sell your data. You can ask us to delete your data at any time by contacting us.']
 };
-function pageStatic(k) { const p = PAGES[k] || PAGES.about; render(`<div class="panel"><h1 style="margin-top:0;color:var(--blue-d)">${esc(p[0])}</h1><p>${esc(p[1])}</p></div>`); track('/page/' + k, p[0]); }
+function pageStatic(k) { if (k === 'contact') { render(`<h1 style="color:var(--blue-d)">Contact us</h1>${contactSection()}`); bindContactForm(); track('/page/contact', 'Contact page'); return; } const p = PAGES[k] || PAGES.about; render(`<div class="panel"><h1 style="margin-top:0;color:var(--blue-d)">${esc(p[0])}</h1><p>${esc(p[1])}</p></div>`); track('/page/' + k, p[0]); }
 
 /* ---------- AI buying assistant (rule based) ---------- */
 const FAC = {
@@ -334,19 +338,18 @@ function sellerAuth(msg) {
   render(`<div class="layout" style="grid-template-columns:1fr 1fr">
  <div class="panel"><h2 style="margin-top:0;color:var(--blue-d)">Seller / manufacturer login</h2>${msg ? `<div class="err">${esc(msg)}</div>` : ''}
  <form id="slf"><div class="field"><label>Email</label><input type="email" name="email" required></div><div class="field" style="margin-top:8px"><label>Password</label><input type="password" name="password" required></div><div id="sle"></div><button class="btn" style="width:100%;margin-top:10px">Log in</button></form></div>
- <div class="panel"><h2 style="margin-top:0;color:var(--blue-d)">Register as a seller</h2><p class="muted small">List unlimited devices. Verification and FDA/CE approval are optional, not required.</p>
+ <div class="panel"><h2 style="margin-top:0;color:var(--blue-d)">Register as a seller</h2><p class="muted small">List unlimited devices. Free registration. No certification or approval is required. Buyers never see your contact details.</p>
  <form id="srf" class="formgrid"><div class="field full"><label>Company name *</label><input name="company" required></div>
- <div class="field"><label>Contact name</label><input name="contact"></div><div class="field"><label>Country</label><input name="country"></div>
  <div class="field"><label>Email *</label><input type="email" name="email" required></div><div class="field"><label>Phone *</label><input type="tel" name="phone" required></div>
- <div class="field full"><label>Website</label><input name="website" placeholder="https://"></div>
+ <div class="field full"><label>Company address *</label><textarea name="address" required style="min-height:70px" placeholder="Street, city, postal code, country"></textarea></div>
  <div class="field full"><label>Password * (min 8 characters)</label><input type="password" name="password" minlength="8" required></div>
  <div class="full" id="sre"></div><button class="btn red full">Create seller account</button></form></div></div>`);
   $('#slf').onsubmit = async e => { e.preventDefault(); const f = e.target; try { const r = await rpc('seller_login', { p_email: f.email.value, p_password: f.password.value }); S.seller = r; store.set('mdl_seller', r); sellerDash('listings'); } catch (er) { $('#sle').innerHTML = `<div class="err">${esc(er.message)}</div>`; } };
-  $('#srf').onsubmit = async e => { e.preventDefault(); const f = e.target; try { const r = await rpc('seller_register', { p_company: f.company.value, p_contact: f.contact.value, p_email: f.email.value, p_phone: f.phone.value, p_country: f.country.value, p_website: f.website.value, p_password: f.password.value }); S.seller = r; store.set('mdl_seller', r); toast('Account created'); sellerDash('listings'); } catch (er) { $('#sre').innerHTML = `<div class="err">${esc(er.message)}</div>`; } };
+  $('#srf').onsubmit = async e => { e.preventDefault(); const f = e.target; try { const r = await rpc('seller_register', { p_company: f.company.value, p_email: f.email.value, p_phone: f.phone.value, p_address: f.address.value, p_password: f.password.value }); S.seller = r; store.set('mdl_seller', r); toast('Account created'); sellerDash('listings'); } catch (er) { $('#sre').innerHTML = `<div class="err">${esc(er.message)}</div>`; } };
 }
 async function sellerDash(tab, editing) {
   const tabs = `<div class="toolbar"><h1>${esc(S.seller.company)}</h1><button class="btn ghost sm" id="slo">Log out</button></div>
- <div class="tabs"><button data-t="listings" class="${tab === 'listings' ? 'on' : ''}">My listings</button><button data-t="form" class="${tab === 'form' ? 'on' : ''}">${editing ? 'Edit device' : 'Add device'}</button><button data-t="leads" class="${tab === 'leads' ? 'on' : ''}">Buyer requests</button></div>`;
+ <div class="tabs"><button data-t="listings" class="${tab === 'listings' ? 'on' : ''}">My listings</button><button data-t="form" class="${tab === 'form' ? 'on' : ''}">${editing ? 'Edit device' : 'Add device'}</button></div>`;
   render(tabs + '<div id="sbody"><div class="spinner">Loading...</div></div>');
   $('#slo').onclick = async () => { try { await rpc('seller_logout', { p_token: S.seller.token }); } catch (e) { } S.seller = null; store.del('mdl_seller'); sellerAuth(); };
   $$('.tabs [data-t]').forEach(b => b.onclick = () => sellerDash(b.dataset.t));
@@ -358,9 +361,6 @@ async function sellerDash(tab, editing) {
       $$('[data-e]').forEach(b => b.onclick = () => sellerDash('form', list.find(x => x.id === b.dataset.e)));
       $$('[data-h]').forEach(b => b.onclick = async () => { await rpc('seller_set_product_status', { p_token: tk, p_id: b.dataset.h, p_status: b.dataset.s === 'active' ? 'hidden' : 'active' }); sellerDash('listings'); });
       $$('[data-d]').forEach(b => b.onclick = async () => { if (confirm('Delete this listing permanently?')) { await rpc('seller_delete_product', { p_token: tk, p_id: b.dataset.d }); sellerDash('listings'); } });
-    } else if (tab === 'leads') {
-      const l = await rpc('seller_enquiries', { p_token: tk });
-      $('#sbody').innerHTML = l.length ? `<div class="tblwrap"><table class="tbl"><tr><th>Date</th><th>Devices requested</th></tr>${l.map(e => `<tr><td>${fdate(e.created_at)}</td><td>${(e.items || []).map(i => `${esc(i.title)} x${i.qty}`).join('<br>')}</td></tr>`).join('')}</table></div><p class="muted small">Buyer contact details are handled by the marketplace team, who forward qualified requests.</p>` : '<div class="panel empty">No buyer requests yet.</div>';
     } else sellerForm(editing);
   } catch (e) { $('#sbody').innerHTML = `<div class="err">${esc(e.message)}</div>`; if (/log in/i.test(e.message)) { S.seller = null; store.del('mdl_seller'); sellerAuth('Session expired. Please log in again.'); } }
 }
@@ -389,9 +389,8 @@ function sellerForm(p) {
  <div class="field"><label>Condition</label><select name="condition">${sel(p.condition || 'used', ['new', 'used', 'refurbished'])}</select></div>
  <div class="field"><label>Brand</label><input name="brand" value="${esc(p.brand)}"></div><div class="field"><label>Model</label><input name="model" value="${esc(p.model)}"></div>
  <div class="field"><label>Year</label><input name="year" type="number" min="1970" max="2100" value="${esc(p.year)}"></div><div class="field"><label>Price (USD) *</label><input name="price" type="number" min="0" step="0.01" required value="${esc(p.price)}"></div>
- <div class="field"><label>Quantity in stock</label><input name="quantity" type="number" min="0" value="${esc(p.quantity == null ? 1 : p.quantity)}"></div><div class="field"><label>Location (country)</label><input name="country" value="${esc(p.country || S.seller.country || '')}"></div>
+ <div class="field"><label>Quantity in stock</label><input name="quantity" type="number" min="0" value="${esc(p.quantity == null ? 1 : p.quantity)}"></div><div class="field"><label>Location (country)</label><input name="country" value="${esc(p.country || '')}"></div>
  <div class="field full"><label>Full description</label><textarea name="description" maxlength="6000">${esc(p.description)}</textarea></div>
- <div class="field full"><label>Certifications (optional, not required)</label><div class="flex"><label class="chk"><input type="checkbox" name="ce_approved" ${p.ce_approved ? 'checked' : ''}>CE</label><label class="chk"><input type="checkbox" name="fda_approved" ${p.fda_approved ? 'checked' : ''}>FDA</label><label class="chk"><input type="checkbox" name="iso_certified" ${p.iso_certified ? 'checked' : ''}>ISO</label></div></div>
  <div class="field full"><label>Photos (max ${MAX_IMAGES})</label><input type="file" id="imgs" accept="image/jpeg,image/png,image/webp" multiple><div class="thumbs" id="imgprev"></div><div class="hint">JPG, PNG or WebP. Images are resized automatically.</div></div>
  <div class="field full"><label>Short video (max ${MAX_VIDEO_SEC} seconds, ${MAX_VIDEO_MB} MB)</label><input type="file" id="vid" accept="video/mp4,video/webm,video/quicktime"><div id="vprev" class="hint"></div></div>
  <div class="full" id="pfe"></div><div class="full flex"><button class="btn red" id="pfb">${p.id ? 'Save changes' : 'Publish device'}</button></div></form>`;
@@ -416,7 +415,7 @@ function sellerForm(p) {
       for (let i = 0; i < images.length; i++) urls.push(pending[i] ? await upload(pending[i], 'jpg', 'image/jpeg') : images[i]);
       let vurl = typeof video === 'string' ? video : null;
       if (video && typeof video !== 'string') { const ext = (video.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, ''); vurl = await upload(video, ext, video.type || 'video/mp4'); }
-      const data = { title: f.title.value, category: f.category.value, condition: f.condition.value, brand: f.brand.value, model: f.model.value, year: f.year.value, price: f.price.value, quantity: f.quantity.value, country: f.country.value, description: f.description.value, ce_approved: f.ce_approved.checked, fda_approved: f.fda_approved.checked, iso_certified: f.iso_certified.checked, images: urls, video_url: vurl };
+      const data = { title: f.title.value, category: f.category.value, condition: f.condition.value, brand: f.brand.value, model: f.model.value, year: f.year.value, price: f.price.value, quantity: f.quantity.value, country: f.country.value, description: f.description.value, images: urls, video_url: vurl };
       const r = await rpc('seller_save_product', { p_token: S.seller.token, p_id: p.id || null, p_data: data });
       toast('Device saved'); location.hash = '#/p/' + r.id;
     } catch (err) { $('#pfe').innerHTML = `<div class="err">${esc(err.message)}</div>`; b.disabled = false; b.textContent = p.id ? 'Save changes' : 'Publish device'; }
@@ -435,11 +434,12 @@ function adminLogin(msg) {
 }
 function csvCell(v) { let s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }
 async function adminDash(tab) {
-  const T = [['overview', 'Overview'], ['leads', 'Leads (registered)'], ['visitors', 'Anonymous visitors'], ['enq', 'Purchase requests'], ['sellers', 'Sellers'], ['products', 'Listings'], ['account', 'Account']];
+  const T = [['overview', 'Overview'], ['leads', 'Leads (registered)'], ['visitors', 'Anonymous visitors'], ['enq', 'Purchase requests'], ['messages', 'Messages'], ['sellers', 'Sellers'], ['products', 'Listings'], ['account', 'Account']];
   $('#app').innerHTML = `<div class="wrap" style="padding-top:14px"><div class="toolbar">${logoHTML()}<div class="flex"><span class="pill">Admin</span><a class="btn ghost sm" href="#/">Website</a><button class="btn danger sm" id="alo">Log out</button></div></div>
  <div class="tabs">${T.map(t => `<button data-t="${t[0]}" class="${tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</div><div id="abody"><div class="spinner">Loading...</div></div></div>`;
   $('#alo').onclick = async () => { try { await rpc('admin_logout', { p_token: S.admin }); } catch (e) { } S.admin = null; sess.del('mdl_admin'); adminLogin(); };
   $$('.tabs [data-t]').forEach(b => b.onclick = () => adminDash(b.dataset.t));
+  rpc('admin_messages', { p_token: S.admin }).then(m => { const n = m.filter(x => x.status === 'new').length; const b = $('.tabs [data-t=messages]'); if (n && b) b.textContent = 'Messages (' + n + ' new)'; }).catch(() => { });
   const tk = S.admin, body = $('#abody');
   const pagesHTML = a => (a || []).length ? `<ul class="small" style="margin:6px 0;padding-left:18px">${a.map(p => `<li>${esc(p.label || p.path)} <span class="muted">${fdate(p.at)}</span></li>`).join('')}</ul>` : '<span class="muted small">No pages recorded</span>';
   const basketHTML = a => (a || []).length ? a.map(b => `${esc(b.title)} x${b.qty} (${money(b.price)})`).join('<br>') : '<span class="muted">empty</span>';
@@ -453,23 +453,28 @@ async function adminDash(tab) {
     } else if (tab === 'leads') {
       let rows = await rpc('admin_buyers', { p_token: tk, p_search: '' });
       const draw = list => {
-        $('#ltbl').innerHTML = list.length ? `<table class="tbl"><tr><th>Registered</th><th>Email</th><th>Phone</th><th>Name / address</th><th>Interests</th><th>Visits</th><th></th></tr>${list.map(b => `<tr><td>${fdate(b.created_at)}</td><td><a href="mailto:${esc(b.email)}">${esc(b.email)}</a></td><td><a href="tel:${esc(b.phone)}">${esc(b.phone)}</a></td><td>${esc(b.name || '')}<br><span class="small muted">${esc(b.address || '')}</span></td><td class="small">${(b.interests || []).map(i => esc((CATMAP[i.category] || {}).name || i.category)).join(', ') || '-'}</td><td>${b.visits}</td><td><details><summary>Activity</summary><b class="small">Pages visited</b>${pagesHTML(b.pages)}<b class="small">Basket</b><div class="small">${basketHTML(b.basket)}</div><div class="small muted">Requests sent: ${b.enquiries}</div></details><button class="btn danger sm" data-del="${b.id}" style="margin-top:6px">Remove</button></td></tr>`).join('')}</table>` : '<div class="empty">No registered leads yet.</div>';
+        $('#ltbl').innerHTML = list.length ? `<table class="tbl"><tr><th>Registered</th><th>Email</th><th>Phone</th><th>Country</th><th>Name / address</th><th>Interests</th><th>Visits</th><th></th></tr>${list.map(b => `<tr><td>${fdate(b.created_at)}</td><td><a href="mailto:${esc(b.email)}">${esc(b.email)}</a></td><td><a href="tel:${esc(b.phone)}">${esc(b.phone)}</a></td><td>${esc(b.country || '')}</td><td>${esc(b.name || '')}<br><span class="small muted">${esc(b.address || '')}</span></td><td class="small">${(b.interests || []).map(i => esc((CATMAP[i.category] || {}).name || i.category)).join(', ') || '-'}</td><td>${b.visits}</td><td><details><summary>Activity</summary><b class="small">Pages visited</b>${pagesHTML(b.pages)}<b class="small">Basket</b><div class="small">${basketHTML(b.basket)}</div><div class="small muted">Requests sent: ${b.enquiries}</div></details><button class="btn danger sm" data-del="${b.id}" style="margin-top:6px">Remove</button></td></tr>`).join('')}</table>` : '<div class="empty">No registered leads yet.</div>';
         $$('[data-del]').forEach(x => x.onclick = async () => { if (confirm('Remove this user and their data permanently?')) { await rpc('admin_delete_buyer', { p_token: tk, p_id: x.dataset.del }); toast('User removed'); adminDash('leads'); } });
       };
       body.innerHTML = `<div class="flex" style="margin-bottom:10px"><input id="lq" placeholder="Search email, phone or name" style="max-width:320px"><button class="btn ghost sm" id="lcsv">Export CSV</button></div><div class="tblwrap" id="ltbl"></div>`; draw(rows);
       $('#lq').oninput = async e => { rows = await rpc('admin_buyers', { p_token: tk, p_search: e.target.value }); draw(rows); };
-      $('#lcsv').onclick = () => { const out = [['Registered', 'Email', 'Phone', 'Name', 'Address', 'Visits', 'Interests', 'Basket'].map(csvCell).join(',')].concat(rows.map(b => [b.created_at, b.email, b.phone, b.name, b.address, b.visits, (b.interests || []).map(i => i.category).join('; '), (b.basket || []).map(x => x.title + ' x' + x.qty).join('; ')].map(csvCell).join(','))); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out.join('\n')], { type: 'text/csv' })); a.download = 'leads.csv'; a.click(); };
+      $('#lcsv').onclick = () => { const out = [['Registered', 'Email', 'Phone', 'Name', 'Address', 'Country', 'Visits', 'Interests', 'Basket'].map(csvCell).join(',')].concat(rows.map(b => [b.created_at, b.email, b.phone, b.name, b.address, b.country, b.visits, (b.interests || []).map(i => i.category).join('; '), (b.basket || []).map(x => x.title + ' x' + x.qty).join('; ')].map(csvCell).join(','))); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out.join('\n')], { type: 'text/csv' })); a.download = 'leads.csv'; a.click(); };
     } else if (tab === 'visitors') {
       const v = await rpc('admin_visitors', { p_token: tk, p_limit: 200 });
       body.innerHTML = `<p class="muted small">Visitors who browsed but have not registered yet (no contact details).</p>` + (v.length ? `<div class="tblwrap"><table class="tbl"><tr><th>Last seen</th><th>Views</th><th>Recent pages</th><th>Basket</th><th></th></tr>${v.map(x => `<tr><td>${fdate(x.last_seen)}</td><td>${x.visits}</td><td>${pagesHTML(x.pages)}</td><td class="small">${basketHTML(x.basket)}</td><td><button class="btn danger sm" data-vd="${esc(x.session_id)}">Delete</button></td></tr>`).join('')}</table></div>` : '<div class="empty">No anonymous visitors yet.</div>');
       $$('[data-vd]').forEach(x => x.onclick = async () => { await rpc('admin_delete_visitor', { p_token: tk, p_session: x.dataset.vd }); adminDash('visitors'); });
     } else if (tab === 'enq') {
       const e = await rpc('admin_enquiries', { p_token: tk });
-      body.innerHTML = e.length ? `<div class="tblwrap"><table class="tbl"><tr><th>#</th><th>Date</th><th>Contact</th><th>Devices</th><th>Total</th><th>Status</th></tr>${e.map(x => `<tr><td>${x.id}</td><td>${fdate(x.created_at)}</td><td>${esc(x.name || '')}<br><a href="mailto:${esc(x.email)}">${esc(x.email)}</a><br><a href="tel:${esc(x.phone)}">${esc(x.phone)}</a><br><span class="small muted">${esc(x.address || '')}</span></td><td class="small">${(x.items || []).map(i => `${esc(i.title)} x${i.qty} (${esc(i.seller_name || '')})`).join('<br>')}</td><td>${money(x.total)}</td><td><select data-es="${x.id}">${['new', 'contacted', 'quoted', 'closed'].map(s => `<option ${s === x.status ? 'selected' : ''}>${s}</option>`).join('')}</select></td></tr>`).join('')}</table></div>` : '<div class="empty">No purchase requests yet.</div>';
+      body.innerHTML = e.length ? `<div class="tblwrap"><table class="tbl"><tr><th>#</th><th>Date</th><th>Contact</th><th>Devices</th><th>Total</th><th>Status</th></tr>${e.map(x => `<tr><td>${x.id}</td><td>${fdate(x.created_at)}</td><td>${esc(x.name || '')}<br><a href="mailto:${esc(x.email)}">${esc(x.email)}</a><br><a href="tel:${esc(x.phone)}">${esc(x.phone)}</a><br><span class="small muted">${esc(x.address || '')}${x.country ? ', ' + esc(x.country) : ''}</span></td><td class="small">${(x.items || []).map(i => `${esc(i.title)} x${i.qty} (${esc(i.seller_name || '')})`).join('<br>')}</td><td>${money(x.total)}</td><td><select data-es="${x.id}">${['new', 'contacted', 'quoted', 'closed'].map(s => `<option ${s === x.status ? 'selected' : ''}>${s}</option>`).join('')}</select></td></tr>`).join('')}</table></div>` : '<div class="empty">No purchase requests yet.</div>';
       $$('[data-es]').forEach(s => s.onchange = async () => { await rpc('admin_set_enquiry', { p_token: tk, p_id: +s.dataset.es, p_status: s.value }); toast('Status updated'); });
+    } else if (tab === 'messages') {
+      const m = await rpc('admin_messages', { p_token: tk });
+      body.innerHTML = m.length ? `<div class="tblwrap"><table class="tbl"><tr><th>Date</th><th>From</th><th>Message</th><th>Status</th><th></th></tr>${m.map(x => `<tr><td>${fdate(x.created_at)}</td><td><b>${esc(x.name)}</b><br><a href="mailto:${esc(x.email)}">${esc(x.email)}</a><br>${x.phone ? `<a href="tel:${esc(x.phone)}">${esc(x.phone)}</a><br>` : ''}<span class="small muted">${esc(x.address || '')}</span></td><td class="desc">${esc(x.message)}</td><td>${x.status === 'new' ? '<span class="pill new">new</span>' : 'read'}</td><td class="flex"><button class="btn ghost sm" data-mr="${x.id}" data-ms="${x.status}">${x.status === 'new' ? 'Mark read' : 'Mark new'}</button><button class="btn danger sm" data-md="${x.id}">Delete</button></td></tr>`).join('')}</table></div>` : '<div class="empty">No messages yet.</div>';
+      $$('[data-mr]').forEach(b => b.onclick = async () => { await rpc('admin_set_message', { p_token: tk, p_id: +b.dataset.mr, p_status: b.dataset.ms === 'new' ? 'read' : 'new' }); adminDash('messages'); });
+      $$('[data-md]').forEach(b => b.onclick = async () => { if (confirm('Delete this message?')) { await rpc('admin_delete_message', { p_token: tk, p_id: +b.dataset.md }); adminDash('messages'); } });
     } else if (tab === 'sellers') {
       const l = await rpc('admin_sellers', { p_token: tk });
-      body.innerHTML = `<div class="tblwrap"><table class="tbl"><tr><th>Company</th><th>Contact</th><th>Country</th><th>Listings</th><th>Status</th><th></th></tr>${l.map(s => `<tr><td>${esc(s.company)} ${s.is_demo ? '<span class="pill">demo</span>' : ''} ${s.verified ? '<span class="pill new">verified</span>' : ''}</td><td><a href="mailto:${esc(s.email)}">${esc(s.email)}</a><br>${esc(s.phone || '')}</td><td>${esc(s.country || '')}</td><td>${s.products}</td><td>${esc(s.status)}</td><td class="flex"><button class="btn ghost sm" data-v="${s.id}" data-vv="${s.verified}">${s.verified ? 'Unverify' : 'Verify'}</button><button class="btn ghost sm" data-ss="${s.id}" data-st="${s.status}">${s.status === 'active' ? 'Suspend' : 'Reactivate'}</button><button class="btn danger sm" data-sd="${s.id}">Remove</button></td></tr>`).join('')}</table></div>`;
+      body.innerHTML = `<div class="tblwrap"><table class="tbl"><tr><th>Company</th><th>Contact</th><th>Address</th><th>Listings</th><th>Status</th><th></th></tr>${l.map(s => `<tr><td>${esc(s.company)} ${s.is_demo ? '<span class="pill">demo</span>' : ''} ${s.verified ? '<span class="pill new">verified</span>' : ''}</td><td><a href="mailto:${esc(s.email)}">${esc(s.email)}</a><br>${esc(s.phone || '')}</td><td>${esc(s.address || '')}</td><td>${s.products}</td><td>${esc(s.status)}</td><td class="flex"><button class="btn ghost sm" data-v="${s.id}" data-vv="${s.verified}">${s.verified ? 'Unverify' : 'Verify'}</button><button class="btn ghost sm" data-ss="${s.id}" data-st="${s.status}">${s.status === 'active' ? 'Suspend' : 'Reactivate'}</button><button class="btn danger sm" data-sd="${s.id}">Remove</button></td></tr>`).join('')}</table></div>`;
       $$('[data-v]').forEach(b => b.onclick = async () => { await rpc('admin_set_seller_verified', { p_token: tk, p_id: b.dataset.v, p_verified: b.dataset.vv !== 'true' }); adminDash('sellers'); });
       $$('[data-ss]').forEach(b => b.onclick = async () => { await rpc('admin_set_seller_status', { p_token: tk, p_id: b.dataset.ss, p_status: b.dataset.st === 'active' ? 'suspended' : 'active' }); adminDash('sellers'); });
       $$('[data-sd]').forEach(b => b.onclick = async () => { if (confirm('Remove this seller and all their listings permanently?')) { await rpc('admin_delete_seller', { p_token: tk, p_id: b.dataset.sd }); adminDash('sellers'); } });
