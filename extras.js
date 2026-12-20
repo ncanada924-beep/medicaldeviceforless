@@ -33,7 +33,15 @@ const ART = {
   'aesthetics': `<rect x="36" y="34" width="38" height="36" rx="6" fill="${_L}" ${_st}/><rect x="41" y="39" width="28" height="15" rx="2" fill="${_N}"/><circle cx="48" cy="62" r="4" fill="${_R}"/><circle cx="62" cy="62" r="4" fill="${_T}"/><rect x="53" y="70" width="5" height="8" fill="${_G}" ${_st}/><rect x="40" y="78" width="30" height="6" rx="3" fill="${_N}"/><path d="M74 44 C98 44 100 30 98 22" fill="none" ${_st} stroke-width="3"/><rect x="90" y="8" width="14" height="18" rx="6" fill="${_T}" ${_st}/><path d="M106 34 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z" fill="${_R}"/>`
 };
 const ART_DEFAULT = `<rect x="44" y="14" width="32" height="62" rx="7" fill="${_B}"/><rect x="26" y="32" width="68" height="26" rx="7" fill="${_B}"/><rect x="54" y="22" width="12" height="46" rx="3" fill="${_W}"/><rect x="34" y="39" width="52" height="12" rx="3" fill="${_W}"/>`;
+const PHOTO = {
+  'dental':'dentistry','surgery':'surgery','radiology':'orthopedics','mri':'radiology-imaging','ct-scanners':'radiology-imaging',
+  'ultrasound':'general-care','laboratory':'laboratory','patient-monitoring':'patient-monitoring','anesthesia-respiratory':'anesthesia',
+  'cardiology':'cardiology','orthopedics':'orthopedics','ophthalmology':'ophthalmology','ent':'ent','endoscopy':'endoscopy',
+  'dialysis':'dialysis','gynecology':'gynecology','hospital-furniture':'hospital-beds','disposables':'consumables',
+  'rehabilitation':'physio','emergency':'emergency','aesthetics':'dermatology'
+};
 function art(slug) {
+  if (PHOTO[slug]) return `<img class="artimg" loading="lazy" alt="" src="img/cat/${PHOTO[slug]}.jpg">`;
   return `<svg class="art" viewBox="0 0 120 90" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false">${ART[slug] || ART_DEFAULT}</svg>`;
 }
 
