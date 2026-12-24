@@ -143,12 +143,12 @@ function registerModal(after) {
 /* ---------- pages ---------- */
 async function pageHome() {
   render(`<section class="hero2"><div><span class="kicker">The global medical equipment marketplace</span>
- <h1>Buy your medical devices, products and machines <em>now</em> and pay later, only after <em>1 year</em>.</h1>
+ <h1>Buy your medical devices, products and machines <em>now</em> and pay later, with easy payment plans of <em>1 to 5 years</em>.</h1>
  <p class="sub">All together with <b>30% OFF on every product, guaranteed!</b></p>
- <div class="chips2"><span>Pay after 1 year</span><span>30% OFF guaranteed</span><span>Free delivery</span><span>No payment online</span></div>
+ <div class="chips2"><span>Pay over 1 to 5 years</span><span>30% OFF guaranteed</span><span>Free delivery</span><span>No payment online</span></div>
  <div class="cta"><button class="btn red lg" data-chat>Equip my clinic with AI</button><a class="btn ghost lg" href="#/search/">Browse all devices</a><a class="btn ghost lg" href="#/sell">Sell your devices</a></div></div>
  <div class="art"><span class="logo-tile"><img src="logo.jpg" alt=""></span></div></section>
- <div class="trust"><div><b>30% off guaranteed</b>On every product</div><div><b>Pay after 1 year</b>Buy now, pay later</div><div><b>Free delivery</b>On every order</div><div><b>Sellers worldwide</b>All specialties</div></div>
+ <div class="trust"><div><b>30% off guaranteed</b>On every product</div><div><b>Pay over 1 to 5 years</b>Buy now, pay later</div><div><b>Free delivery</b>On every order</div><div><b>Sellers worldwide</b>All specialties</div></div>
  <h2 class="sec">Shop by specialty</h2><div class="catgrid">${CATS.map(c => `<a class="catcard" href="#/cat/${esc(c.slug)}"><span class="ic">${art(c.slug)}</span>${esc(c.name)}</a>`).join('')}</div>
  <h2 class="sec">Newest devices <a href="#/search/">See all</a></h2><div id="feat" class="grid"><div class="spinner">Loading devices...</div></div>
  <h2 class="sec" id="contact">Contact us</h2>${contactSection()}`);
@@ -258,7 +258,7 @@ function pageBasket(done) {
 const PAGES = {
   about: ['About BuyMedNowPayLater.com', 'We connect manufacturers, distributors and sellers of medical devices with hospitals, clinics, doctors and buyers worldwide. Browse freely, build a basket and send a purchase request. No online payment is taken on this website.'],
   contact: ['Contact', 'For questions about a device or an order, submit a purchase request from your basket and our team will contact you using the email and phone number you provided.'],
-  terms: ['Terms of use', 'Listings are provided by independent sellers. Sellers are not required to provide certifications or regulatory approvals to list a device, and none are verified by BuyMedNowPayLater.com. Buyers must check that a device meets the regulations and clinical requirements of their country before purchase. Payment terms (including paying one year after ordering) are confirmed in your written quote. Prices are listed by sellers; the 30% discount and free delivery are applied by BuyMedNowPayLater.com in the final quote.'],
+  terms: ['Terms of use', 'Listings are provided by independent sellers. Sellers are not required to provide certifications or regulatory approvals to list a device, and none are verified by BuyMedNowPayLater.com. Buyers must check that a device meets the regulations and clinical requirements of their country before purchase. Payment terms (including payment plans of 1 to 5 years) are confirmed in your written quote. Prices are listed by sellers; the 30% discount and free delivery are applied by BuyMedNowPayLater.com in the final quote.'],
   privacy: ['Privacy notice', 'When you register or send a request we store your email, phone number, name and delivery address, together with the pages and devices you viewed, so that we and the relevant sellers can follow up with offers and quotes. Your request details are also forwarded by email to our team through an email delivery service. Sellers never receive your contact details and buyers never receive the contact details of sellers. We do not take payments online or sell your data. You can ask us to delete your data at any time by contacting us.']
 };
 function pageStatic(k) { if (k === 'contact') { render(`<h1 style="color:var(--blue-d)">Contact us</h1>${contactSection()}`); bindContactForm(); track('/page/contact', 'Contact page'); return; } const p = PAGES[k] || PAGES.about; render(`<div class="panel"><h1 style="margin-top:0;color:var(--blue-d)">${esc(p[0])}</h1><p>${esc(p[1])}</p></div>`); track('/page/' + k, p[0]); }
